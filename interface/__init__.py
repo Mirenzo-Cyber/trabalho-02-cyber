@@ -16,13 +16,14 @@ class SistemaInventario(ServicoInventario):
             setor = input("Setor: ").strip()
 
             print(
-                "Categorias disponíveis: 1. COMPUTADORES | 2. NOTEBOOKS | 3. SERVIDORES | 4. SWITCHES"
+                "Categorias disponíveis: 1. COMPUTADORES | 2. NOTEBOOKS | 3. SERVIDORES | 4. SWITCHES | 5. FIREWALLS"
             )
             opcoes = {
                 1: "COMPUTADORES",
                 2: "NOTEBOOKS",
                 3: "SERVIDORES",
                 4: "SWITCHES",
+                5: "FIREWALLS",
             }
             tipo = opcoes.get(int(input("Escolha o número da categoria: ")))
 
