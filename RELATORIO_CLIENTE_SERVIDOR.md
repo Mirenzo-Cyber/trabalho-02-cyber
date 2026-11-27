@@ -13,19 +13,19 @@ Este documento descreve a arquitetura cliente-servidor implementada no **Trabalh
 
 ## 2. Endpoints Expostos pelo Servidor
 
-| Método | Rota | Descrição | Códigos de Status |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/` | Entrega a página Web (`templates/index.html`). | `200 OK` |
-| `GET` | `/health` | Verifica disponibilidade do serviço e total de ativos carregados. | `200 OK` |
-| `GET` | `/equipamentos` | Lista todos os equipamentos cadastrados. | `200 OK` |
-| `GET` | `/equipamentos/<id>` | Consulta um equipamento específico por ID. | `200 OK`, `404 Not Found` |
-| `POST` | `/equipamentos` | Regista um novo equipamento polimórfico. | `201 Created`, `400 Bad Request` |
-| `PUT` | `/equipamentos/<id>` | Atualiza dados de um equipamento preservando vínculos existentes. | `200 OK`, `400 Bad Request`, `404 Not Found` |
-| `DELETE` | `/equipamentos/<id>` | Remove um equipamento e limpa dependências associadas. | `200 OK`, `404 Not Found` |
-| `GET` | `/vulnerabilidades` | Lista o catálogo de vulnerabilidades. | `200 OK` |
-| `POST` | `/vulnerabilidades` | Cadastra e associa uma vulnerabilidade a um equipamento. | `201 Created`, `400 Bad Request`, `404 Not Found` |
-| `POST` | `/dependencias` | Regista aresta de propagação de risco (Matriz $A$). | `201 Created`, `400 Bad Request`, `404 Not Found` |
-| `GET` | `/risco` | Resolve $(I - A)x = b$ com NumPy e devolve determinante, condição e riscos. | `200 OK`, `400 Bad Request` |
+| Método   | Rota                 | Descrição                                                                   | Códigos de Status                                 |
+| :------- | :------------------- | :-------------------------------------------------------------------------- | :------------------------------------------------ |
+| `GET`    | `/`                  | Entrega a página Web (`templates/index.html`).                              | `200 OK`                                          |
+| `GET`    | `/health`            | Verifica disponibilidade do serviço e total de ativos carregados.           | `200 OK`                                          |
+| `GET`    | `/equipamentos`      | Lista todos os equipamentos cadastrados.                                    | `200 OK`                                          |
+| `GET`    | `/equipamentos/<id>` | Consulta um equipamento específico por ID.                                  | `200 OK`, `404 Not Found`                         |
+| `POST`   | `/equipamentos`      | Regista um novo equipamento polimórfico.                                    | `201 Created`, `400 Bad Request`                  |
+| `PUT`    | `/equipamentos/<id>` | Atualiza dados de um equipamento preservando vínculos existentes.           | `200 OK`, `400 Bad Request`, `404 Not Found`      |
+| `DELETE` | `/equipamentos/<id>` | Remove um equipamento e limpa dependências associadas.                      | `200 OK`, `404 Not Found`                         |
+| `GET`    | `/vulnerabilidades`  | Lista o catálogo de vulnerabilidades.                                       | `200 OK`                                          |
+| `POST`   | `/vulnerabilidades`  | Cadastra e associa uma vulnerabilidade a um equipamento.                    | `201 Created`, `400 Bad Request`, `404 Not Found` |
+| `POST`   | `/dependencias`      | Regista aresta de propagação de risco (Matriz $A$).                         | `201 Created`, `400 Bad Request`, `404 Not Found` |
+| `GET`    | `/risco`             | Resolve $(I - A)x = b$ com NumPy e devolve determinante, condição e riscos. | `200 OK`, `400 Bad Request`                       |
 
 ---
 

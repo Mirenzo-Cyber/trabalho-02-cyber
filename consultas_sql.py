@@ -58,14 +58,27 @@ class RepositorioSQLite(InterfaceRepositorio):
             for vul in vulnerabilidades.values():
                 cursor.execute(
                     "INSERT INTO vulnerabilidades (id_vul, descricao, categoria, severidade, status) VALUES (?, ?, ?, ?, ?)",
-                    (vul.id_vul, vul.descricao, vul.categoria, vul.severidade, vul.status),
+                    (
+                        vul.id_vul,
+                        vul.descricao,
+                        vul.categoria,
+                        vul.severidade,
+                        vul.status,
+                    ),
                 )
 
             # 3. Insere TODOS os equipamentos antes de gravar qualquer vínculo ou dependência
             for eq in equipamentos.values():
                 cursor.execute(
                     "INSERT INTO equipamentos (id_ativo, nome, responsavel, setor, tipo, fator_exposicao) VALUES (?, ?, ?, ?, ?, ?)",
-                    (eq.id_ativo, eq.nome, eq.responsavel, eq.setor, eq.tipo, eq.fator_exposicao()),
+                    (
+                        eq.id_ativo,
+                        eq.nome,
+                        eq.responsavel,
+                        eq.setor,
+                        eq.tipo,
+                        eq.fator_exposicao(),
+                    ),
                 )
 
             # 4. Agora que todos os equipamentos e vulnerabilidades já existem no banco, insere os vínculos e dependências
@@ -88,19 +101,27 @@ class RepositorioSQLite(InterfaceRepositorio):
         vulnerabilidades = {}
         with self._conectar() as conn:
             cursor = conn.cursor()
-            for row in cursor.execute("SELECT id_vul, descricao, categoria, severidade, status FROM vulnerabilidades"):
+            for row in cursor.execute(
+                "SELECT id_vul, descricao, categoria, severidade, status FROM vulnerabilidades"
+            ):
                 vul = Vulnerabilidade(row[0], row[1], row[2], row[3], row[4])
                 vulnerabilidades[vul.id_vul] = vul
 
-            for row in cursor.execute("SELECT id_ativo, nome, responsavel, setor, tipo FROM equipamentos"):
+            for row in cursor.execute(
+                "SELECT id_ativo, nome, responsavel, setor, tipo FROM equipamentos"
+            ):
                 eq = FabricaEquipamento.criar(row[0], row[1], row[2], row[3], row[4])
                 equipamentos[eq.id_ativo] = eq
 
-            for row in cursor.execute("SELECT id_ativo, id_vul FROM equipamento_vulnerabilidade"):
+            for row in cursor.execute(
+                "SELECT id_ativo, id_vul FROM equipamento_vulnerabilidade"
+            ):
                 if row[0] in equipamentos:
                     equipamentos[row[0]].vulnerabilidades_ids.append(row[1])
 
-            for row in cursor.execute("SELECT id_origem, id_destino, peso FROM dependencias_equipamentos"):
+            for row in cursor.execute(
+                "SELECT id_origem, id_destino, peso FROM dependencias_equipamentos"
+            ):
                 if row[0] in equipamentos:
                     equipamentos[row[0]].dependencias[str(row[1])] = float(row[2])
 
@@ -144,7 +165,12 @@ class RepositorioSQLite(InterfaceRepositorio):
             cursor = conn.cursor()
             cursor.execute(sql, (str(status_filtro),))
             return [
-                {"id_vul": r[0], "descricao": r[1], "categoria": r[2], "severidade": r[3]}
+                {
+                    "id_vul": r[0],
+                    "descricao": r[1],
+                    "categoria": r[2],
+                    "severidade": r[3],
+                }
                 for r in cursor.fetchall()
             ]
 
@@ -177,9 +203,15 @@ class RepositorioSQLite(InterfaceRepositorio):
         # Cria índices secundários para acelerar filtros de busca por setor, tipo e severidade
         with self._conectar() as conn:
             cursor = conn.cursor()
-            cursor.execute("CREATE INDEX IF NOT EXISTS idx_equipamentos_setor ON equipamentos(setor)")
-            cursor.execute("CREATE INDEX IF NOT EXISTS idx_equipamentos_tipo ON equipamentos(tipo)")
-            cursor.execute("CREATE INDEX IF NOT EXISTS idx_vulnerabilidades_severidade ON vulnerabilidades(severidade)")
+            cursor.execute(
+                "CREATE INDEX IF NOT EXISTS idx_equipamentos_setor ON equipamentos(setor)"
+            )
+            cursor.execute(
+                "CREATE INDEX IF NOT EXISTS idx_equipamentos_tipo ON equipamentos(tipo)"
+            )
+            cursor.execute(
+                "CREATE INDEX IF NOT EXISTS idx_vulnerabilidades_severidade ON vulnerabilidades(severidade)"
+            )
             conn.commit()
 
     def remover_indices(self):
@@ -196,10 +228,22 @@ class RepositorioSQLite(InterfaceRepositorio):
         with self._conectar() as conn:
             cursor = conn.cursor()
             cursor.execute("DROP INDEX IF EXISTS idx_equipamentos_setor")
-            plano_sem_indice = [r[3] for r in cursor.execute(f"EXPLAIN QUERY PLAN {consulta}", (setor_busca,)).fetchall()]
+            plano_sem_indice = [
+                r[3]
+                for r in cursor.execute(
+                    f"EXPLAIN QUERY PLAN {consulta}", (setor_busca,)
+                ).fetchall()
+            ]
 
-            cursor.execute("CREATE INDEX IF NOT EXISTS idx_equipamentos_setor ON equipamentos(setor)")
-            plano_com_indice = [r[3] for r in cursor.execute(f"EXPLAIN QUERY PLAN {consulta}", (setor_busca,)).fetchall()]
+            cursor.execute(
+                "CREATE INDEX IF NOT EXISTS idx_equipamentos_setor ON equipamentos(setor)"
+            )
+            plano_com_indice = [
+                r[3]
+                for r in cursor.execute(
+                    f"EXPLAIN QUERY PLAN {consulta}", (setor_busca,)
+                ).fetchall()
+            ]
 
         return {
             "antes_sem_indice": " | ".join(plano_sem_indice),

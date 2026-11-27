@@ -31,5 +31,9 @@ if __name__ == "__main__":
     for rota in rotas:
         status, tipo, dados = consultar_rota(base_url, rota)
         print(f"GET {rota} -> Status: {status} | Content-Type: {tipo}")
-        print(json.dumps(dados, indent=2, ensure_ascii=False) if isinstance(dados, (dict, list)) else dados)
+        print(
+            json.dumps(dados, indent=2, ensure_ascii=False)
+            if isinstance(dados, (dict, list))
+            else dados
+        )
         print("-" * 55)

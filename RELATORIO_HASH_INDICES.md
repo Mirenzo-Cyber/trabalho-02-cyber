@@ -11,10 +11,10 @@
 ## 2. Comparação de Planos de Execução (`EXPLAIN QUERY PLAN`) no Trabalho 02
 Ao consultar ativos filtrando pela coluna `setor` (`SELECT id_ativo, nome, tipo FROM equipamentos WHERE setor = ?`):
 
-| Cenário | Saída do `EXPLAIN QUERY PLAN` (SQLite) | Complexidade | Explicação |
-| :--- | :--- | :--- | :--- |
-| **Antes do Índice** | `SCAN equipamentos` | $O(n)$ | O banco percorre todas as linhas da tabela sequencialmente (*Full Table Scan*). |
-| **Depois do Índice** | `SEARCH equipamentos USING INDEX idx_equipamentos_setor (setor=?)` | $O(\log n)$ | O banco navega diretamente pela estrutura B-Tree do índice `idx_equipamentos_setor`. |
+| Cenário              | Saída do `EXPLAIN QUERY PLAN` (SQLite)                             | Complexidade | Explicação                                                                           |
+| :------------------- | :----------------------------------------------------------------- | :----------- | :----------------------------------------------------------------------------------- |
+| **Antes do Índice**  | `SCAN equipamentos`                                                | $O(n)$       | O banco percorre todas as linhas da tabela sequencialmente (*Full Table Scan*).      |
+| **Depois do Índice** | `SEARCH equipamentos USING INDEX idx_equipamentos_setor (setor=?)` | $O(\log n)$  | O banco navega diretamente pela estrutura B-Tree do índice `idx_equipamentos_setor`. |
 
 ---
 
@@ -28,9 +28,9 @@ Os testes de desempenho para **100.000 elementos** comparando busca sequencial e
 
 ## 4. Diferença entre Hash de Dicionários (Tabela Hash) e Hash de Senhas (Criptográfico)
 
-| Característica | Hash para Dicionários (`__hash__` / SipHash) | Hash para Senhas (`bcrypt`, `Argon2`, `PBKDF2`) |
-| :--- | :--- | :--- |
-| **Objetivo Principal** | Velocidade máxima para indexação em memória RAM ($O(1)$). | Segurança e resistência contra ataques de força bruta e *Rainbow Tables*. |
-| **Velocidade Ideal** | **Extremamente rápido** (nanossegundos). | **Propositalmente lento** e custoso em CPU/Memória (*Key Stretching*). |
-| **Uso de Salt** | Usa semente aleatória por processo (`PYTHONHASHSEED`) contra DoS de colisão. | Usa um **Salt único por usuário** armazenado junto ao hash. |
-| **Reversibilidade / Colisão** | Colisões são comuns e tratadas por encadeamento ou endereçamento aberto. | Deve ser **unidirecional (One-Way)** e resistente a colisões (custo inviável de inverter). |
+| Característica                | Hash para Dicionários (`__hash__` / SipHash)                                 | Hash para Senhas (`bcrypt`, `Argon2`, `PBKDF2`)                                            |
+| :---------------------------- | :--------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------- |
+| **Objetivo Principal**        | Velocidade máxima para indexação em memória RAM ($O(1)$).                    | Segurança e resistência contra ataques de força bruta e *Rainbow Tables*.                  |
+| **Velocidade Ideal**          | **Extremamente rápido** (nanossegundos).                                     | **Propositalmente lento** e custoso em CPU/Memória (*Key Stretching*).                     |
+| **Uso de Salt**               | Usa semente aleatória por processo (`PYTHONHASHSEED`) contra DoS de colisão. | Usa um **Salt único por usuário** armazenado junto ao hash.                                |
+| **Reversibilidade / Colisão** | Colisões são comuns e tratadas por encadeamento ou endereçamento aberto.     | Deve ser **unidirecional (One-Way)** e resistente a colisões (custo inviável de inverter). |
