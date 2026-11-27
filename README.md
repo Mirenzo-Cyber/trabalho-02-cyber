@@ -106,13 +106,13 @@ graph TD
 
 Cada subclasse de `Equipamento` define polimorficamente seu **fator de exposição ao risco**:
 
-| Classe | Tipo (`tipo`) | Fator de Exposição |
-| :--- | :--- | :---: |
-| `Computador` | `COMPUTADORES` | `1.0` |
-| `Notebook` | `NOTEBOOKS` | `1.2` |
-| `Switch` | `SWITCHES` | `1.3` |
-| `Firewall` | `FIREWALLS` | `1.4` |
-| `Servidor` | `SERVIDORES` | `1.5` |
+| Classe       | Tipo (`tipo`)  | Fator de Exposição |
+| :----------- | :------------- | :----------------: |
+| `Computador` | `COMPUTADORES` |       `1.0`        |
+| `Notebook`   | `NOTEBOOKS`    |       `1.2`        |
+| `Switch`     | `SWITCHES`     |       `1.3`        |
+| `Firewall`   | `FIREWALLS`    |       `1.4`        |
+| `Servidor`   | `SERVIDORES`   |       `1.5`        |
 
 ### Equações do Sistema de Risco
 1. **Risco Próprio ($b$):** Obtido pela matriz de incidência $M$ ($n \times m$, indicando quais vulnerabilidades afetam cada ativo) multiplicada pelo vetor de severidades CVSS $v$ ($m \times 1$), ponderado pelo fator de exposição $f_i$ de cada ativo:
@@ -126,19 +126,19 @@ Cada subclasse de `Equipamento` define polimorficamente seu **fator de exposiç�
 
 O servidor trata corpos inválidos com `request.get_json(silent=True)`, delega as regras ao `ServicoInventario` e retorna códigos HTTP semânticos em JSON (UTF-8):
 
-| Método | Rota | Descrição | Status HTTP |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/` | Renderiza o Painel Web (`templates/index.html`) | `200` |
-| `GET` | `/health` | Verifica disponibilidade do servidor e total de ativos carregados | `200` |
-| `GET` | `/equipamentos` | Lista todos os equipamentos cadastrados | `200` |
-| `GET` | `/equipamentos/<id>` | Consulta um equipamento específico por ID | `200`, `404` |
-| `POST` | `/equipamentos` | Cadastra um novo equipamento polimórfico | `201`, `400` |
-| `PUT` | `/equipamentos/<id>` | Atualiza dados de um equipamento preservando vulnerabilidades e dependências | `200`, `400`, `404` |
-| `DELETE` | `/equipamentos/<id>` | Remove o equipamento e limpa dependências associadas em outros ativos | `200`, `404` |
-| `GET` | `/vulnerabilidades` | Lista o catálogo de vulnerabilidades | `200` |
-| `POST` | `/vulnerabilidades` | Cadastra e associa uma vulnerabilidade a um equipamento | `201`, `400`, `404` |
-| `POST` | `/dependencias` | Registra propagação de risco entre ativos (Matriz $A$) | `201`, `400`, `404` |
-| `GET` | `/risco` | Resolve $(I - A)x = b$ via NumPy. Aceita `?ordenar=risco\|id\|nome\|proprio` | `200`, `400` |
+| Método   | Rota                 | Descrição                                                                    | Status HTTP         |
+| :------- | :------------------- | :--------------------------------------------------------------------------- | :------------------ |
+| `GET`    | `/`                  | Renderiza o Painel Web (`templates/index.html`)                              | `200`               |
+| `GET`    | `/health`            | Verifica disponibilidade do servidor e total de ativos carregados            | `200`               |
+| `GET`    | `/equipamentos`      | Lista todos os equipamentos cadastrados                                      | `200`               |
+| `GET`    | `/equipamentos/<id>` | Consulta um equipamento específico por ID                                    | `200`, `404`        |
+| `POST`   | `/equipamentos`      | Cadastra um novo equipamento polimórfico                                     | `201`, `400`        |
+| `PUT`    | `/equipamentos/<id>` | Atualiza dados de um equipamento preservando vulnerabilidades e dependências | `200`, `400`, `404` |
+| `DELETE` | `/equipamentos/<id>` | Remove o equipamento e limpa dependências associadas em outros ativos        | `200`, `404`        |
+| `GET`    | `/vulnerabilidades`  | Lista o catálogo de vulnerabilidades                                         | `200`               |
+| `POST`   | `/vulnerabilidades`  | Cadastra e associa uma vulnerabilidade a um equipamento                      | `201`, `400`, `404` |
+| `POST`   | `/dependencias`      | Registra propagação de risco entre ativos (Matriz $A$)                       | `201`, `400`, `404` |
+| `GET`    | `/risco`             | Resolve $(I - A)x = b$ via NumPy. Aceita `?ordenar=risco\|id\|nome\|proprio` | `200`, `400`        |
 
 ---
 
@@ -153,45 +153,86 @@ O servidor trata corpos inválidos com `request.get_json(silent=True)`, delega a
 
 ## 📚 Rastreabilidade das Entregas (Sprint 4)
 
-| Sprint | Tema | Principais Entregas / Documentação |
-| :--- | :--- | :--- |
-| **S4_01** | Arquitetura em Camadas | Separação em `dominio/`, `persistencia/`, `servicos/` e `interface/` |
-| **S4_02** | Princípios SOLID | `CalculadoraRisco` (SRP), `Firewall` (OCP/LSP), `InterfaceRepositorio` (ISP/DIP) — [RELATORIO_SOLID.md](./RELATORIO_SOLID.md) |
-| **S4_03** | Design Patterns | Factory, Repository e Strategy (classes e funções de 1ª classe) — [RELATORIO_DESIGN_PATTERNS.md](./RELATORIO_DESIGN_PATTERNS.md) |
-| **S4_04** | Persistência JSON | Escrita atômica (`.tmp` + `os.replace`) e tolerância a JSON vazio/corrompido em `persistencia/__init__.py` |
-| **S4_05** | Cliente-Servidor e HTTP | Rota `/health`, `cliente_http.py` e contrato REST — [RELATORIO_CLIENTE_SERVIDOR.md](./RELATORIO_CLIENTE_SERVIDOR.md) |
-| **S4_06** | SQLite e JOINs | 4 tabelas relacionais e consultas parametrizadas — [schema_e_consultas.sql](./schema_e_consultas.sql) e `consultas_sql.py` |
-| **S4_07** | Agregações SQL | 5 consultas analíticas e relatório comparativo — [consultas_S4_07.sql](./consultas_S4_07.sql) e `relatorio_sprint.py` |
-| **S4_08** | Tabelas Hash e Índices | `__hash__`/`__eq__`, índices SQLite e `EXPLAIN QUERY PLAN` — [RELATORIO_HASH_INDICES.md](./RELATORIO_HASH_INDICES.md) |
+| Sprint    | Tema                    | Principais Entregas / Documentação                                                                                               |
+| :-------- | :---------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
+| **S4_01** | Arquitetura em Camadas  | Separação em `dominio/`, `persistencia/`, `servicos/` e `interface/`                                                             |
+| **S4_02** | Princípios SOLID        | `CalculadoraRisco` (SRP), `Firewall` (OCP/LSP), `InterfaceRepositorio` (ISP/DIP) — [RELATORIO_SOLID.md](./RELATORIO_SOLID.md)    |
+| **S4_03** | Design Patterns         | Factory, Repository e Strategy (classes e funções de 1ª classe) — [RELATORIO_DESIGN_PATTERNS.md](./RELATORIO_DESIGN_PATTERNS.md) |
+| **S4_04** | Persistência JSON       | Escrita atômica (`.tmp` + `os.replace`) e tolerância a JSON vazio/corrompido em `persistencia/__init__.py`                       |
+| **S4_05** | Cliente-Servidor e HTTP | Rota `/health`, `cliente_http.py` e contrato REST — [RELATORIO_CLIENTE_SERVIDOR.md](./RELATORIO_CLIENTE_SERVIDOR.md)             |
+| **S4_06** | SQLite e JOINs          | 4 tabelas relacionais e consultas parametrizadas — [schema_e_consultas.sql](./schema_e_consultas.sql) e `consultas_sql.py`       |
+| **S4_07** | Agregações SQL          | 5 consultas analíticas e relatório comparativo — [consultas_S4_07.sql](./consultas_S4_07.sql) e `relatorio_sprint.py`            |
+| **S4_08** | Tabelas Hash e Índices  | `__hash__`/`__eq__`, índices SQLite e `EXPLAIN QUERY PLAN` — [RELATORIO_HASH_INDICES.md](./RELATORIO_HASH_INDICES.md)            |
 
 ---
 
 ## ▶️ Como Executar Localmente
 
-### 1. Criar ambiente virtual e instalar dependências
+### Pré-requisitos
+* **Python 3.11+** instalado e disponível no terminal (`python --version`)
+* **Git** para clonar o repositório
+* **Docker Desktop** (opcional, necessário apenas para execução via container)
+
+### 1. Clonar o repositório e entrar na pasta do projeto
+```bash
+git clone <URL_DO_REPOSITORIO>
+cd <PASTA_DO_REPOSITORIO>
+```
+
+### 2. Criar ambiente virtual e instalar dependências
 ```bash
 python -m venv .venv
-# Windows (PowerShell): .\.venv\Scripts\Activate.ps1
-# Linux / macOS:        source .venv/bin/activate
+```
+
+Ative o ambiente virtual conforme o sistema operacional:
+```powershell
+# Windows (PowerShell)
+.\.venv\Scripts\Activate.ps1
+```
+```bash
+# Linux / macOS
+source .venv/bin/activate
+```
+
+Instale as dependências do projeto e o `pytest`:
+```bash
 pip install -r requirements.txt pytest
 ```
 
-### 2. Iniciar a API REST e o Painel Web
+### 3. Validar a aplicação com os testes automatizados
+Antes de subir o servidor, rode a suíte completa para confirmar que todas as camadas estão funcionando:
+```bash
+python -m pytest -v
+```
+
+### 4. Iniciar a API REST e o Painel Web
 ```bash
 python app.py
 ```
-* Painel Web: `http://127.0.0.1:5000`
-* Exemplo de Strategy na API: `http://127.0.0.1:5000/risco?ordenar=nome`
 
-### 3. Executar os clientes e relatórios auxiliares
+Com o servidor ativo na porta `5000`, acesse diretamente no navegador:
+* **Painel Web:** `http://127.0.0.1:5000/`
+* **Health Check:** `http://127.0.0.1:5000/health`
+* **Listagem de Equipamentos:** `http://127.0.0.1:5000/equipamentos`
+* **Análise de Risco (NumPy):** `http://127.0.0.1:5000/risco`
+* **Análise de Risco ordenada (Strategy):**
+  * `http://127.0.0.1:5000/risco?ordenar=risco` (maior risco efetivo)
+  * `http://127.0.0.1:5000/risco?ordenar=nome` (ordem alfabética)
+  * `http://127.0.0.1:5000/risco?ordenar=id` (ordem crescente de ID)
+  * `http://127.0.0.1:5000/risco?ordenar=proprio` (maior risco próprio)
+
+Para encerrar o servidor local, pressione `Ctrl + C` no terminal.
+
+### 5. Executar os módulos e clientes auxiliares
+Em um terminal na raiz do projeto (com o ambiente virtual ativado):
 ```bash
 # Menu interativo em linha de comando (CLI)
 python trabalho_02.py
 
-# Cliente HTTP independente (com o servidor Flask ou Docker em execução)
+# Cliente HTTP independente (requer a API Flask ou o container Docker em execução)
 python cliente_http.py
 
-# Relatório de agregações CVSS comparado com o NumPy (S4_07)
+# Relatório de agregações CVSS em SQLite comparado ao motor NumPy
 python relatorio_sprint.py
 ```
 
@@ -208,7 +249,7 @@ A suíte em `test_sistema.py` executa **12 testes** independentes de disco (usan
 * Consultas SQLite com `INNER`/`LEFT`/`SELF JOIN`, as 5 agregações de `consultas_S4_07.sql` comparadas ao Python, uso de objetos como chave de dicionário (`__hash__`) e validação de índice com `EXPLAIN QUERY PLAN`.
 
 ```bash
-pytest -v
+python -m pytest -v
 python -m unittest test_sistema.py -v
 ```
 
@@ -216,14 +257,26 @@ python -m unittest test_sistema.py -v
 
 ## 🐳 Como Executar com Docker
 
-O projeto utiliza `Dockerfile` (`python:3.11-slim`) e `.dockerignore` para construir uma imagem leve e isolada na porta `5000`:
+O projeto utiliza `Dockerfile` (`python:3.11-slim` com **Gunicorn**) e `.dockerignore` para construir uma imagem leve e isolada na porta `5000`. Com o **Docker Desktop** aberto e em execução:
 
 ```bash
 # 1. Construir a imagem
-docker build -t api-inventario .
+docker build -t trabalho-02-cyber .
 
-# 2. Iniciar o container (com remoção automática ao encerrar com Ctrl + C)
-docker run --rm -p 5000:5000 api-inventario
+# 2. Iniciar o container em segundo plano
+docker run -d --rm -p 5000:5000 --name api-inventario trabalho-02-cyber
+
+# 3. Verificar se o container está ativo e acompanhar os logs
+docker ps
+docker logs api-inventario
+
+# 4. Encerrar o container ao finalizar
+docker stop api-inventario
+```
+
+Se preferir rodar em primeiro plano (encerrando com `Ctrl + C`):
+```bash
+docker run --rm -p 5000:5000 trabalho-02-cyber
 ```
 
 Com o container ativo, a interface Web (`http://127.0.0.1:5000`) e todas as rotas da API ficam disponíveis para o navegador e para o `cliente_http.py`.
