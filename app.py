@@ -16,7 +16,7 @@ app = Flask(__name__)
 # Inicia o sistema e carrega os dados dos arquivos JSON para a memória
 sistema = SistemaInventario()
 
-# Mapeamento das estratégias de ordenação (S4_03)
+# Mapeamento das estratégias de ordenação
 ESTRATEGIAS_ORDENACAO = {
     "risco": OrdenacaoPorRiscoEfetivo(),
     "id": OrdenacaoPorId(),

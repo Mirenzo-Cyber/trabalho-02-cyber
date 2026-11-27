@@ -1,4 +1,5 @@
-# Camada de Domínio: Entidades, Objetos Hashable (S4_08) e Padrão Factory (S4_03)
+# Camada de Domínio: Entidades, Objetos Hash e Padrão Factory
+
 
 class Vulnerabilidade:
     def __init__(self, id_vul, descricao, categoria, severidade, status="Aberta"):
@@ -8,7 +9,7 @@ class Vulnerabilidade:
         self.severidade = float(severidade)
         self.status = status
 
-    # Permite usar Vulnerabilidade como chave de dicionário ou em conjuntos (set) (S4_08)
+    # Permite usar Vulnerabilidade como chave de dicionário ou em conjuntos
     def __hash__(self):
         return hash(self.id_vul)
 
@@ -29,7 +30,7 @@ class Equipamento:
         self.vulnerabilidades_ids = []
         self.dependencias = {}
 
-    # Torna Equipamento utilizável como chave de dicionário (S4_08 - Item 4)
+    # Torna Equipamento utilizável como chave de dicionário
     # Cuidado necessário: usa apenas id_ativo (identificador imutável) para não quebrar o hash
     def __hash__(self):
         return hash(self.id_ativo)
@@ -54,23 +55,45 @@ class Equipamento:
 
 
 class Computador(Equipamento):
-    def fator_exposicao(self): return 1.0
+    def fator_exposicao(self):
+        return 1.0
+
+
 class Notebook(Equipamento):
-    def fator_exposicao(self): return 1.2
+    def fator_exposicao(self):
+        return 1.2
+
+
 class Servidor(Equipamento):
-    def fator_exposicao(self): return 1.5
+    def fator_exposicao(self):
+        return 1.5
+
+
 class Switch(Equipamento):
-    def fator_exposicao(self): return 1.3
+    def fator_exposicao(self):
+        return 1.3
+
+
 class Firewall(Equipamento):
-    def fator_exposicao(self): return 1.4
+    def fator_exposicao(self):
+        return 1.4
+
 
 MAPA_TIPOS_EQUIPAMENTO = {
-    "COMPUTADORES": Computador, "NOTEBOOKS": Notebook,
-    "SERVIDORES": Servidor, "SWITCHES": Switch, "FIREWALLS": Firewall,
+    "COMPUTADOR": Computador,
+    "COMPUTADORES": Computador,
+    "NOTEBOOK": Notebook,
+    "NOTEBOOKS": Notebook,
+    "SERVIDOR": Servidor,
+    "SERVIDORES": Servidor,
+    "SWITCH": Switch,
+    "SWITCHES": Switch,
+    "FIREWALL": Firewall,
+    "FIREWALLS": Firewall,
 }
 
 
-# Padrão Factory (S4_03): Centraliza a criação e reconstrução das subclasses corretas a partir do tipo ou JSON
+# Padrão Factory: Centraliza a criação e reconstrução das subclasses corretas a partir do tipo ou JSON
 class FabricaEquipamento:
     @staticmethod
     def criar(id_ativo, nome, responsavel, setor, tipo):
@@ -80,7 +103,11 @@ class FabricaEquipamento:
     @staticmethod
     def de_dicionario(dados):
         eq = FabricaEquipamento.criar(
-            dados["id_ativo"], dados["nome"], dados["responsavel"], dados["setor"], dados["tipo"]
+            dados["id_ativo"],
+            dados["nome"],
+            dados["responsavel"],
+            dados["setor"],
+            dados["tipo"],
         )
         eq.vulnerabilidades_ids = dados.get("vulnerabilidades_ids", [])
         eq.dependencias = dados.get("dependencias", {})
