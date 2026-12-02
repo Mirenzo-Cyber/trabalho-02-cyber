@@ -1,0 +1,7 @@
+services:
+  web:
+    build: .
+    container_name: trabalho-02-cyber-225
+    ports:
+      - "225:5000"
+    restart: unless-stopped
